@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - Mbongo Chef{% endblock %}
+
+{% block body %}
+    <h1>Nos formations de cuisine camerounaise</h1>
+
+    <div>
+        {% for course in courses %}
+            <article>
+                <h2>{{ course.name }}</h2>
+                <p><strong>Catégorie :</strong> {{ course.category.name }} | <strong>Niveau :</strong> {{ course.level.name }}</p>
+                <p>{{ course.smallDescription }}</p>
+                <p>Durée : {{ course.duration }} — Prix : {{ course.price }} €</p>
+            </article>
+            <hr>
+        {% else %}
+            <p>Aucune formation disponible pour le moment.</p>
+        {% endfor %}
+    </div>
+{% endblock %}
