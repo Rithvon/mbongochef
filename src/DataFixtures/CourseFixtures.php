@@ -9,14 +9,9 @@ use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 use Faker\Factory;
-use Symfony\Component\String\Slugger\SluggerInterface;
 
 class CourseFixtures extends Fixture implements DependentFixtureInterface
 {
-    public function __construct(private SluggerInterface $slugger)
-    {
-    }
-
     public function load(ObjectManager $manager): void
     {
         $faker = Factory::create('fr_FR');
@@ -95,9 +90,7 @@ class CourseFixtures extends Fixture implements DependentFixtureInterface
             $course->setImage($data['image']);
             $course->setIsPublished($data['isPublished']);
             
-            // Génération automatique d'un slug propre à partir du titre
-            $slug = $this->slugger->slug($data['name'])->lower();
-            $course->setSlug($slug);
+            // Le slug est généré automatiquement par setName() dans l'entité
 
             $course->setCreatedAt(\DateTimeImmutable::createFromMutable($faker->dateTimeBetween('-3 months', 'now')));
 

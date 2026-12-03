@@ -1,0 +1,37 @@
+{% extends 'admin/base.html.twig' %}
+
+{% set isNew = course.id is null %}
+{% block title %}{{ isNew ? 'Nouvelle formation' : 'Éditer la formation' }}{% endblock %}
+
+{% block body %}
+{{ include('admin/_page_header.html.twig', {title: isNew ? 'Nouvelle formation' : 'Éditer : ' ~ course.name}) }}
+
+<div class="card bg-base-100 shadow">
+    <div class="card-body">
+        {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+            <div class="grid md:grid-cols-2 gap-x-6">
+                <div>
+                    {{ form_row(form.name) }}
+                    <div class="grid grid-cols-2 gap-x-4">
+                        {{ form_row(form.category) }}
+                        {{ form_row(form.level) }}
+                        {{ form_row(form.duration) }}
+                        {{ form_row(form.price) }}
+                    </div>
+                    {{ form_row(form.smallDescription) }}
+                </div>
+                <div>
+                    {{ form_row(form.imageFile) }}
+                    {{ form_row(form.programFile) }}
+                    {{ form_row(form.isPublished) }}
+                </div>
+            </div>
+            {{ form_row(form.fullDescription) }}
+            <div class="flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">{{ isNew ? 'Créer la formation' : 'Enregistrer' }}</button>
+                <a href="{{ path('admin_course_index') }}" class="btn btn-ghost">Annuler</a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+<article class="card bg-base-100 border border-base-300 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-200 h-full">
+    <figure class="aspect-[4/3] bg-base-200 overflow-hidden">
+        {% if course.image %}
+            <img src="{{ vich_uploader_asset(course, 'imageFile') }}" alt="{{ course.name }}" class="w-full h-full object-cover" loading="lazy">
+        {% else %}
+            <span class="text-6xl">🍲</span>
+        {% endif %}
+    </figure>
+    <div class="card-body p-5 gap-3">
+        <div class="flex flex-wrap gap-2">
+            <span class="badge badge-primary badge-soft">{{ course.category.name }}</span>
+            <span class="badge badge-outline tooltip" data-tip="Prérequis : {{ course.level.prerequisite }}">{{ course.level.name }}</span>
+        </div>
+        <h3 class="card-title font-display text-lg leading-snug">
+            <a href="{{ path('app_course_show', {slug: course.slug}) }}" class="hover:text-primary">{{ course.name }}</a>
+        </h3>
+        <p class="text-sm opacity-75 line-clamp-2">{{ course.smallDescription }}</p>
+        <div class="flex items-center gap-2 text-sm">
+            {% set avg = course.averageRating %}
+            {{ include('partials/_stars.html.twig', {rating: avg, size: 'xs'}) }}
+            <span class="opacity-70">{{ avg ? avg ~ ' (' ~ course.activeComments|length ~ ')' : 'Aucun avis' }}</span>
+        </div>
+        <div class="card-actions items-center justify-between mt-auto pt-2 border-t border-base-200">
+            <span class="text-sm opacity-70">⏱ {{ course.duration }}</span>
+            <span class="text-lg font-bold text-primary">{{ course.price|number_format(2, ',', ' ') }} €</span>
+        </div>
+    </div>
+</article>

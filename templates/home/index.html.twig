@@ -1,21 +1,98 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Accueil - Mbongo Chef{% endblock %}
+{% block title %}Accueil{% endblock %}
 
 {% block body %}
-    <h1>Nos formations de cuisine camerounaise</h1>
+    {# ===== HERO SECTION ===== #}
+    <section class="relative overflow-hidden bg-base-200 pattern-bg">
+        <div class="max-w-7xl mx-auto px-4 py-16 lg:py-24 grid lg:grid-cols-2 gap-12 items-center">
+            <div class="space-y-6">
+                <span class="badge badge-accent badge-lg font-semibold">🇨🇲 Cuisine camerounaise en ligne</span>
+                <h1 class="font-display text-4xl md:text-6xl font-extrabold leading-tight">
+                    Cuisinez le Cameroun<br>
+                    <span class="text-primary">comme à Douala</span>
+                </h1>
+                <p class="text-lg opacity-80 max-w-xl">
+                    Ndolé, poulet DG, koki, poisson braisé… Apprenez les grands classiques de la cuisine camerounaise
+                    avec des chefs passionnés, à votre rythme et depuis chez vous.
+                </p>
+                <div class="flex flex-wrap gap-3">
+                    <a href="{{ path('app_course') }}" class="btn btn-primary btn-lg">Découvrir les formations</a>
+                    {% if not app.user %}
+                        <a href="{{ path('app_register') }}" class="btn btn-outline btn-lg">Créer un compte</a>
+                    {% endif %}
+                </div>
+                <div class="flex gap-8 pt-4">
+                    <div><p class="text-3xl font-display font-extrabold text-secondary">100%</p><p class="text-sm opacity-70">recettes authentiques</p></div>
+                    <div><p class="text-3xl font-display font-extrabold text-secondary">3</p><p class="text-sm opacity-70">niveaux de difficulté</p></div>
+                    <div><p class="text-3xl font-display font-extrabold text-secondary">24/7</p><p class="text-sm opacity-70">accès aux cours</p></div>
+                </div>
+            </div>
+            <div class="relative hidden lg:block">
+                <div class="absolute -top-6 -right-6 w-72 h-72 bg-accent/40 rounded-full blur-2xl"></div>
+                <div class="absolute -bottom-10 -left-6 w-60 h-60 bg-primary/30 rounded-full blur-2xl"></div>
+                <div class="relative grid grid-cols-2 gap-4 items-start">
+                    {% for course in courses|slice(0, 4) %}
+                        <a href="{{ path('app_course_show', {slug: course.slug}) }}" class="block {{ loop.index is even ? 'mt-10' }} rounded-box overflow-hidden shadow-xl rotate-1 hover:rotate-0 transition">
+                            {% if course.image %}
+                                <img src="{{ vich_uploader_asset(course, 'imageFile') }}" alt="{{ course.name }}" class="w-full aspect-square object-cover">
+                            {% endif %}
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
 
-    <div>
-        {% for course in courses %}
-            <article>
-                <h2>{{ course.name }}</h2>
-                <p><strong>Catégorie :</strong> {{ course.category.name }} | <strong>Niveau :</strong> {{ course.level.name }}</p>
-                <p>{{ course.smallDescription }}</p>
-                <p>Durée : {{ course.duration }} — Prix : {{ course.price }} €</p>
-            </article>
-            <hr>
-        {% else %}
-            <p>Aucune formation disponible pour le moment.</p>
-        {% endfor %}
-    </div>
+    {# ===== 4 DERNIÈRES FORMATIONS ===== #}
+    <section class="max-w-7xl mx-auto px-4 py-16">
+        <div class="flex items-end justify-between mb-8 gap-4">
+            <div>
+                <p class="text-secondary font-semibold uppercase tracking-wide text-sm">Nouveautés</p>
+                <h2 class="font-display text-3xl md:text-4xl font-extrabold">Les dernières formations</h2>
+            </div>
+            <a href="{{ path('app_course') }}" class="btn btn-ghost">Tout voir →</a>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% for course in courses %}
+                {{ include('partials/_course_card.html.twig') }}
+            {% else %}
+                <p class="opacity-70">Aucune formation disponible pour le moment.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    {# ===== 4 DERNIÈRES ACTUALITÉS ===== #}
+    <section class="bg-base-200">
+        <div class="max-w-7xl mx-auto px-4 py-16">
+            <div class="flex items-end justify-between mb-8 gap-4">
+                <div>
+                    <p class="text-secondary font-semibold uppercase tracking-wide text-sm">Le journal</p>
+                    <h2 class="font-display text-3xl md:text-4xl font-extrabold">Les dernières actualités</h2>
+                </div>
+                <a href="{{ path('app_news') }}" class="btn btn-ghost">Toutes les news →</a>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {% for item in news %}
+                    <article class="card bg-base-100 shadow-sm h-full">
+                        <figure class="aspect-video bg-base-300">
+                            {% if item.image %}
+                                <img src="{{ vich_uploader_asset(item, 'imageFile') }}" alt="{{ item.name }}" class="w-full h-full object-cover" loading="lazy">
+                            {% endif %}
+                        </figure>
+                        <div class="card-body p-5">
+                            <p class="text-xs opacity-60">{{ item.createdAt|date('d/m/Y') }}</p>
+                            <h3 class="card-title text-base">{{ item.name }}</h3>
+                            <p class="text-sm opacity-75 line-clamp-3">{{ item.content }}</p>
+                            <div class="card-actions mt-2">
+                                <a href="{{ path('app_news', {_fragment: 'news-' ~ item.id}) }}" class="link link-primary text-sm">Lire la suite</a>
+                            </div>
+                        </div>
+                    </article>
+                {% else %}
+                    <p class="opacity-70">Aucune actualité pour le moment.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
 {% endblock %}

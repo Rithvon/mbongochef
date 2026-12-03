@@ -1,0 +1,16 @@
+{# Bouton de suppression avec confirmation (modale DaisyUI) + jeton CSRF. Variables : id, route, label #}
+<button type="button" class="btn btn-xs btn-error btn-outline" onclick="document.getElementById('delete-{{ route }}-{{ id }}').showModal()">Supprimer</button>
+<dialog id="delete-{{ route }}-{{ id }}" class="modal">
+    <div class="modal-box text-left">
+        <h3 class="font-bold text-lg">Confirmer la suppression</h3>
+        <p class="py-4">Voulez-vous vraiment supprimer <strong>{{ label }}</strong> ? Cette action est définitive.</p>
+        <div class="modal-action">
+            <form method="dialog"><button class="btn">Annuler</button></form>
+            <form method="post" action="{{ path(route, {id: id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ id) }}">
+                <button class="btn btn-error">Supprimer</button>
+            </form>
+        </div>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>Fermer</button></form>
+</dialog>

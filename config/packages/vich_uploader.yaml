@@ -1,0 +1,28 @@
+vich_uploader:
+    db_driver: orm
+    metadata:
+        type: attribute
+
+    mappings:
+        course_image:
+            uri_prefix: /uploads/courses
+            upload_destination: '%kernel.project_dir%/public/uploads/courses'
+            namer: Vich\UploaderBundle\Naming\SmartUniqueNamer
+            delete_on_update: true
+            delete_on_remove: true
+        course_program:
+            uri_prefix: /uploads/programs
+            upload_destination: '%kernel.project_dir%/public/uploads/programs'
+            namer: Vich\UploaderBundle\Naming\SmartUniqueNamer
+        category_image:
+            uri_prefix: /uploads/categories
+            upload_destination: '%kernel.project_dir%/public/uploads/categories'
+            namer: Vich\UploaderBundle\Naming\SmartUniqueNamer
+        news_image:
+            uri_prefix: /uploads/news
+            upload_destination: '%kernel.project_dir%/public/uploads/news'
+            namer: Vich\UploaderBundle\Naming\SmartUniqueNamer
+        user_image:
+            uri_prefix: /uploads/users
+            upload_destination: '%kernel.project_dir%/public/uploads/users'
+            namer: Vich\UploaderBundle\Naming\SmartUniqueNamer

@@ -1,0 +1,8 @@
+{# Affiche une note sur 5 sous forme d'étoiles (composant rating de DaisyUI).
+   Variables : rating (nombre ou null), size (xs, sm, md, lg) #}
+{% set rounded = (rating ?? 0)|round %}
+<div class="rating rating-{{ size|default('sm') }} pointer-events-none" aria-label="{{ rating ?? 0 }} sur 5">
+    {% for i in 1..5 %}
+        <div class="mask mask-star-2 bg-accent" {{ i == rounded ? 'aria-current="true"' }}></div>
+    {% endfor %}
+</div>

@@ -1,0 +1,52 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Formations{% endblock %}
+
+{% block body %}
+{{ include('admin/_page_header.html.twig', {title: 'Gestion des formations', subtitle: courses|length ~ ' formation(s)', action: {route: 'admin_course_new', label: 'Nouvelle formation'}}) }}
+
+<div class="card bg-base-100 shadow">
+    <div class="overflow-x-auto">
+        <table class="table">
+            <thead>
+                <tr><th>Formation</th><th>Catégorie</th><th>Niveau</th><th>Prix</th><th>Note</th><th>Statut</th><th class="text-right">Actions</th></tr>
+            </thead>
+            <tbody>
+            {% for course in courses %}
+                <tr class="{{ not course.published ? 'opacity-60' }}">
+                    <td>
+                        <div class="flex items-center gap-3">
+                            <div class="avatar"><div class="mask mask-squircle w-12 h-12 bg-base-200">
+                                {% if course.image %}<img src="{{ vich_uploader_asset(course, 'imageFile') }}" alt="">{% endif %}
+                            </div></div>
+                            <div>
+                                <div class="font-semibold">{{ course.name }}</div>
+                                <div class="text-xs opacity-60">{{ course.duration }} · {{ course.createdAt|date('d/m/Y') }}{{ course.program ? ' · 📄 PDF' }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ course.category.name }}</td>
+                    <td>{{ course.level.name }}</td>
+                    <td class="whitespace-nowrap">{{ course.price|number_format(2, ',', ' ') }} €</td>
+                    <td>{{ course.averageRating ?? '–' }}</td>
+                    <td><span class="badge badge-sm {{ course.published ? 'badge-success' : 'badge-ghost' }}">{{ course.published ? 'Affichée' : 'Masquée' }}</span></td>
+                    <td>
+                        <div class="flex justify-end gap-1 flex-wrap">
+                            <a href="{{ path('app_course_show', {slug: course.slug}) }}" class="btn btn-xs btn-ghost" target="_blank">Voir</a>
+                            <a href="{{ path('admin_course_edit', {id: course.id}) }}" class="btn btn-xs btn-primary btn-outline">Éditer</a>
+                            <form method="post" action="{{ path('admin_course_toggle', {id: course.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('toggle' ~ course.id) }}">
+                                <button class="btn btn-xs btn-warning btn-outline">{{ course.published ? 'Masquer' : 'Afficher' }}</button>
+                            </form>
+                            {{ include('admin/_delete_button.html.twig', {id: course.id, route: 'admin_course_delete', label: course.name}) }}
+                        </div>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="text-center opacity-60 py-8">Aucune formation.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

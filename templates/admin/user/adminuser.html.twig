@@ -1,0 +1,50 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Utilisateurs{% endblock %}
+
+{% block body %}
+{{ include('admin/_page_header.html.twig', {title: 'Gestion des utilisateurs', subtitle: page.total ~ ' utilisateur(s)', action: {route: 'admin_user_new', label: 'Nouvel utilisateur'}}) }}
+
+<div class="card bg-base-100 shadow">
+    <div class="overflow-x-auto">
+        <table class="table">
+            <thead><tr><th>Utilisateur</th><th>Rôle</th><th>Inscrit le</th><th>Dernière connexion</th><th>Statut</th><th class="text-right">Actions</th></tr></thead>
+            <tbody>
+            {% for user in page.items %}
+                {% set isMe = user.id == app.user.id %}
+                <tr class="{{ user.disabled ? 'opacity-60' }}">
+                    <td>
+                        <div class="flex items-center gap-3">
+                            {{ include('partials/_avatar.html.twig', {user: user, size: 'w-10'}) }}
+                            <div>
+                                <div class="font-semibold">{{ user.fullName }}{{ isMe ? ' (vous)' }}</div>
+                                <div class="text-xs opacity-60">{{ user.email }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="badge badge-sm {{ user.admin ? 'badge-secondary' : 'badge-primary badge-soft' }}">{{ user.admin ? 'Admin' : 'Membre' }}</span></td>
+                    <td>{{ user.createdAt|date('d/m/Y') }}</td>
+                    <td>{{ user.lastLogAt ? user.lastLogAt|date('d/m/Y H:i') : '—' }}</td>
+                    <td><span class="badge badge-sm {{ user.disabled ? 'badge-ghost' : 'badge-success' }}">{{ user.disabled ? 'Masqué' : 'Actif' }}</span></td>
+                    <td>
+                        {% if not isMe %}
+                            <div class="flex justify-end gap-1">
+                                <form method="post" action="{{ path('admin_user_promote', {id: user.id, page: page.current}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('promote' ~ user.id) }}">
+                                    <button class="btn btn-xs btn-secondary btn-outline">{{ user.admin ? 'Rétrograder' : 'Promouvoir admin' }}</button>
+                                </form>
+                                <form method="post" action="{{ path('admin_user_toggle', {id: user.id, page: page.current}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('toggle' ~ user.id) }}">
+                                    <button class="btn btn-xs btn-warning btn-outline">{{ user.disabled ? 'Afficher' : 'Masquer' }}</button>
+                                </form>
+                            </div>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{ include('partials/_pagination.html.twig', {page: page, route: 'admin_user_index'}) }}
+{% endblock %}

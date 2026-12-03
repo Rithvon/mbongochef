@@ -6,8 +6,11 @@ use App\Repository\LevelRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: LevelRepository::class)]
+#[UniqueEntity(fields: ['name'], message: 'Ce niveau existe déjà.')]
 class Level
 {
     #[ORM\Id]
@@ -15,10 +18,14 @@ class Level
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 30)]
+    #[ORM\Column(length: 30, unique: true)]
+    #[Assert\NotBlank(message: 'Le nom est obligatoire.')]
+    #[Assert\Length(max: 30)]
     private ?string $name = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Le prérequis est obligatoire.')]
+    #[Assert\Length(max: 255)]
     private ?string $prerequisite = null;
 
     /**
@@ -32,6 +39,11 @@ class Level
         $this->courses = new ArrayCollection();
     }
 
+    public function __toString(): string
+    {
+        return (string) $this->name;
+    }
+
     public function getId(): ?int
     {
         return $this->id;
@@ -42,7 +54,7 @@ class Level
         return $this->name;
     }
 
-    public function setName(string $name): static
+    public function setName(?string $name): static
     {
         $this->name = $name;
 
@@ -54,7 +66,7 @@ class Level
         return $this->prerequisite;
     }
 
-    public function setPrerequisite(string $prerequisite): static
+    public function setPrerequisite(?string $prerequisite): static
     {
         $this->prerequisite = $prerequisite;
 
@@ -82,7 +94,6 @@ class Level
     public function removeCourse(Course $course): static
     {
         if ($this->courses->removeElement($course)) {
-            // set the owning side to null (unless already changed)
             if ($course->getLevel() === $this) {
                 $course->setLevel(null);
             }

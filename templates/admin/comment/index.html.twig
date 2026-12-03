@@ -1,0 +1,59 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Commentaires{% endblock %}
+
+{% block body %}
+{{ include('admin/_page_header.html.twig', {title: 'Gestion des commentaires', subtitle: page.total ~ ' commentaire(s)'}) }}
+
+<div class="card bg-base-100 shadow">
+    <div class="overflow-x-auto">
+        <table class="table">
+            <thead><tr><th>Auteur</th><th>Formation</th><th>Commentaire</th><th>Note</th><th>Date</th><th>Statut</th><th class="text-right">Actions</th></tr></thead>
+            <tbody>
+            {% for comment in page.items %}
+                <tr class="{{ not comment.active ? 'bg-warning/10' }}">
+                    <td class="whitespace-nowrap">{{ comment.user.fullName }}</td>
+                    <td><a href="{{ path('app_course_show', {slug: comment.course.slug}) }}" class="link link-hover" target="_blank">{{ comment.course.name }}</a></td>
+                    <td class="max-w-sm text-sm">{{ comment.content }}</td>
+                    <td>{{ include('partials/_stars.html.twig', {rating: comment.rating, size: 'xs'}) }}</td>
+                    <td class="whitespace-nowrap">{{ comment.createdAt|date('d/m/Y') }}</td>
+                    <td><span class="badge badge-sm {{ comment.active ? 'badge-success' : 'badge-warning' }}">{{ comment.active ? 'Actif' : 'Désactivé' }}</span></td>
+                    <td>
+                        <div class="flex justify-end gap-1">
+                            {% if comment.active %}
+                                <button type="button" class="btn btn-xs btn-warning btn-outline" onclick="document.getElementById('disable-{{ comment.id }}').showModal()">Désactiver</button>
+                                {# Modale : raison envoyée par email à l'auteur #}
+                                <dialog id="disable-{{ comment.id }}" class="modal">
+                                    <div class="modal-box text-left">
+                                        <h3 class="font-bold text-lg">Désactiver le commentaire</h3>
+                                        <p class="text-sm opacity-70 mt-2">{{ comment.user.fullName }} recevra un email lui demandant de reformuler son commentaire.</p>
+                                        <form method="post" action="{{ path('admin_comment_disable', {id: comment.id, page: page.current}) }}" class="mt-4">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('disable' ~ comment.id) }}">
+                                            <textarea name="reason" class="textarea w-full" rows="4" required placeholder="Ex : votre commentaire contient des propos inappropriés, merci de le reformuler."></textarea>
+                                            <div class="modal-action">
+                                                <button type="button" class="btn" onclick="this.closest('dialog').close()">Annuler</button>
+                                                <button class="btn btn-warning">Désactiver et prévenir</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                    <form method="dialog" class="modal-backdrop"><button>Fermer</button></form>
+                                </dialog>
+                            {% else %}
+                                <form method="post" action="{{ path('admin_comment_enable', {id: comment.id, page: page.current}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('enable' ~ comment.id) }}">
+                                    <button class="btn btn-xs btn-success btn-outline">Réactiver</button>
+                                </form>
+                            {% endif %}
+                            {{ include('admin/_delete_button.html.twig', {id: comment.id, route: 'admin_comment_delete', label: 'le commentaire de ' ~ comment.user.fullName}) }}
+                        </div>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="text-center opacity-60 py-8">Aucun commentaire.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{ include('partials/_pagination.html.twig', {page: page, route: 'admin_comment_index'}) }}
+{% endblock %}

@@ -1,0 +1,14 @@
+{# Messages flash (confirmations, erreurs...) #}
+{% set alertClass = {success: 'alert-success', error: 'alert-error', danger: 'alert-error', warning: 'alert-warning', info: 'alert-info'} %}
+{% set flashes = app.flashes %}
+{% if flashes is not empty %}
+    <div class="max-w-7xl mx-auto px-4 pt-4 space-y-2">
+        {% for type, messages in flashes %}
+            {% for message in messages %}
+                <div role="alert" class="alert {{ alertClass[type] ?? 'alert-info' }} shadow-sm">
+                    <span>{{ message }}</span>
+                </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+{% endif %}

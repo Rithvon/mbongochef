@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription{% endblock %}
+
+{% block body %}
+<div class="max-w-lg mx-auto px-4 py-16">
+    <div class="card bg-base-100 border border-base-300 shadow-lg">
+        <div class="card-body">
+            <h1 class="font-display text-3xl font-extrabold text-center">Créer un compte</h1>
+            <p class="text-center opacity-70 mb-4">Rejoignez la communauté Mbongo Chef 🍲</p>
+            {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+                <div class="grid sm:grid-cols-2 gap-x-4">
+                    {{ form_row(form.firstName) }}
+                    {{ form_row(form.lastName) }}
+                </div>
+                {{ form_row(form.email) }}
+                {{ form_row(form.plainPassword) }}
+                {{ form_row(form.imageFile) }}
+                <button type="submit" class="btn btn-primary w-full mt-4">Créer mon compte</button>
+            {{ form_end(form) }}
+            <p class="text-center text-sm mt-4">Déjà inscrit ? <a href="{{ path('app_login') }}" class="link link-primary">Connectez-vous</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

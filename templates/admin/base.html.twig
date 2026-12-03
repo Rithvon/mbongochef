@@ -1,0 +1,30 @@
+{# Base séparée de l'administration, avec ses propres partials #}
+<!DOCTYPE html>
+<html lang="fr" data-theme="mbongo">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}Administration{% endblock %} · Admin Mbongo Chef</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚙️</text></svg>">
+        {{ include('partials/_head_assets.html.twig') }}
+        {% block importmap %}{{ importmap('app') }}{% endblock %}
+    </head>
+    <body class="bg-base-200 min-h-screen" data-turbo="false">
+        <div class="drawer lg:drawer-open">
+            <input id="admin-drawer" type="checkbox" class="drawer-toggle">
+            <div class="drawer-content flex flex-col min-h-screen">
+                {{ include('admin/partials/_navbar.html.twig') }}
+                <main class="flex-1 p-4 md:p-8">
+                    {{ include('partials/_flash.html.twig') }}
+                    <div class="max-w-7xl mx-auto">
+                        {% block body %}{% endblock %}
+                    </div>
+                </main>
+            </div>
+            <div class="drawer-side z-40">
+                <label for="admin-drawer" aria-label="Fermer le menu" class="drawer-overlay"></label>
+                {{ include('admin/partials/_sidebar.html.twig') }}
+            </div>
+        </div>
+    </body>
+</html>

@@ -1,0 +1,10 @@
+{# En-tête de page admin. Variables : title, subtitle (facultatif), action (facultatif : {route, label}) #}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+    <div>
+        <h1 class="font-display text-3xl font-extrabold">{{ title }}</h1>
+        {% if subtitle is defined %}<p class="opacity-70">{{ subtitle }}</p>{% endif %}
+    </div>
+    {% if action is defined %}
+        <a href="{{ path(action.route) }}" class="btn btn-primary">＋ {{ action.label }}</a>
+    {% endif %}
+</div>

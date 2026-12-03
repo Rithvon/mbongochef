@@ -1,0 +1,13 @@
+{# Pagination DaisyUI. Variables : page (App\Pagination\Page), route, params (facultatif) #}
+{% set params = params|default({}) %}
+{% if page.pages > 1 %}
+    <div class="flex justify-center mt-8">
+        <div class="join">
+            <a class="join-item btn btn-sm {{ not page.hasPrevious ? 'btn-disabled' }}" href="{{ path(route, params|merge({page: page.current - 1})) }}">«</a>
+            {% for p in 1..page.pages %}
+                <a class="join-item btn btn-sm {{ p == page.current ? 'btn-primary' }}" href="{{ path(route, params|merge({page: p})) }}">{{ p }}</a>
+            {% endfor %}
+            <a class="join-item btn btn-sm {{ not page.hasNext ? 'btn-disabled' }}" href="{{ path(route, params|merge({page: page.current + 1})) }}">»</a>
+        </div>
+    </div>
+{% endif %}

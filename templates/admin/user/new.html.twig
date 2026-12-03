@@ -1,0 +1,22 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Nouvel utilisateur{% endblock %}
+
+{% block body %}
+{{ include('admin/_page_header.html.twig', {title: 'Nouvel utilisateur'}) }}
+<div class="card bg-base-100 shadow max-w-2xl">
+    <div class="card-body">
+        {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+            <div class="grid sm:grid-cols-2 gap-x-4">
+                {{ form_row(form.firstName) }}
+                {{ form_row(form.lastName) }}
+            </div>
+            {{ form_rest(form) }}
+            <div class="flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">Créer l'utilisateur</button>
+                <a href="{{ path('admin_user_index') }}" class="btn btn-ghost">Annuler</a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'profile/_layout.html.twig' %}
+
+{% block title %}Mon profil{% endblock %}
+
+{% block profile_content %}
+{% set user = app.user %}
+<h1 class="font-display text-3xl font-extrabold mb-6">Mon profil</h1>
+<div class="card bg-base-100 border border-base-300">
+    <div class="card-body">
+        <ul class="divide-y divide-base-300">
+            <li class="flex justify-between py-3"><span class="opacity-70">Prénom</span><span class="font-medium">{{ user.firstName }}</span></li>
+            <li class="flex justify-between py-3"><span class="opacity-70">Nom</span><span class="font-medium">{{ user.lastName }}</span></li>
+            <li class="flex justify-between py-3"><span class="opacity-70">Email</span><span class="font-medium">{{ user.email }}</span></li>
+            <li class="flex justify-between py-3"><span class="opacity-70">Rôle</span><span class="badge {{ is_granted('ROLE_ADMIN') ? 'badge-secondary' : 'badge-primary' }}">{{ is_granted('ROLE_ADMIN') ? 'Administrateur' : 'Membre' }}</span></li>
+            <li class="flex justify-between py-3"><span class="opacity-70">Membre depuis</span><span>{{ user.createdAt|date('d/m/Y') }}</span></li>
+            <li class="flex justify-between py-3"><span class="opacity-70">Dernière connexion</span><span>{{ user.lastLogAt ? user.lastLogAt|date('d/m/Y à H:i') : '—' }}</span></li>
+        </ul>
+        <div class="card-actions justify-end mt-4">
+            <a href="{{ path('app_profile_edit') }}" class="btn btn-primary btn-sm">Modifier</a>
+        </div>
+    </div>
+</div>
+
+<h2 class="font-display text-2xl font-bold mt-10 mb-4">Mes commentaires</h2>
+{% for comment in user.comments %}
+    <div class="card bg-base-100 border border-base-300 mb-3">
+        <div class="card-body p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <a href="{{ path('app_course_show', {slug: comment.course.slug}) }}" class="font-semibold link link-hover">{{ comment.course.name }}</a>
+                <div class="flex items-center gap-2">
+                    {{ include('partials/_stars.html.twig', {rating: comment.rating, size: 'xs'}) }}
+                    {% if not comment.active %}<span class="badge badge-warning badge-sm">À reformuler</span>{% endif %}
+                </div>
+            </div>
+            <p class="text-sm opacity-80">{{ comment.content }}</p>
+        </div>
+    </div>
+{% else %}
+    <p class="opacity-70">Vous n'avez encore commenté aucune formation.</p>
+{% endfor %}
+{% endblock %}

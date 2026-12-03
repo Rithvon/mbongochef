@@ -1,0 +1,42 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Tableau de bord{% endblock %}
+
+{% block body %}
+{{ include('admin/_page_header.html.twig', {title: 'Tableau de bord', subtitle: 'Bienvenue ' ~ app.user.firstName ~ ' 👋'}) }}
+
+<div class="stats stats-vertical md:stats-horizontal shadow bg-base-100 w-full">
+    {% for stat in stats %}
+        <a href="{{ path(stat.route) }}" class="stat hover:bg-base-200 transition">
+            <div class="stat-figure text-3xl">{{ stat.icon }}</div>
+            <div class="stat-title">{{ stat.label }}</div>
+            <div class="stat-value text-primary">{{ stat.value }}</div>
+        </a>
+    {% endfor %}
+</div>
+
+<div class="card bg-base-100 shadow mt-8">
+    <div class="card-body">
+        <h2 class="card-title">Derniers commentaires</h2>
+        <div class="overflow-x-auto">
+            <table class="table">
+                <thead><tr><th>Auteur</th><th>Formation</th><th>Note</th><th>Date</th><th>Statut</th></tr></thead>
+                <tbody>
+                {% for comment in latestComments %}
+                    <tr>
+                        <td>{{ comment.user.fullName }}</td>
+                        <td>{{ comment.course.name }}</td>
+                        <td>{{ include('partials/_stars.html.twig', {rating: comment.rating, size: 'xs'}) }}</td>
+                        <td>{{ comment.createdAt|date('d/m/Y') }}</td>
+                        <td><span class="badge badge-sm {{ comment.active ? 'badge-success' : 'badge-warning' }}">{{ comment.active ? 'Actif' : 'Désactivé' }}</span></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="opacity-60">Aucun commentaire.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="card-actions justify-end"><a href="{{ path('admin_comment_index') }}" class="btn btn-sm btn-ghost">Gérer les commentaires →</a></div>
+    </div>
+</div>
+{% endblock %}

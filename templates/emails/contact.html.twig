@@ -1,0 +1,9 @@
+<div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto;">
+    <h2 style="color:#1e6b41;">Nouveau message depuis le formulaire de contact</h2>
+    <p><strong>De :</strong> {{ data.name }} &lt;{{ data.email }}&gt;</p>
+    <p><strong>Sujet :</strong> {{ data.subject }}</p>
+    <hr>
+    <p>{{ data.message|nl2br }}</p>
+    <hr>
+    <p style="color:#888; font-size:12px;">Mbongo Chef — répondez directement à cet email pour contacter l'expéditeur.</p>
+</div>

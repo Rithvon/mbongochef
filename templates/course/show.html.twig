@@ -1,0 +1,153 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ course.name }}{% endblock %}
+
+{% block body %}
+{% set avg = course.averageRating %}
+{% set comments = course.activeComments %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+    <div class="breadcrumbs text-sm mb-4">
+        <ul>
+            <li><a href="{{ path('app_home') }}">Home</a></li>
+            <li><a href="{{ path('app_course') }}">Courses</a></li>
+            <li><a href="{{ path('app_course', {category: course.category.slug}) }}">{{ course.category.name }}</a></li>
+            <li class="opacity-70">{{ course.name }}</li>
+        </ul>
+    </div>
+
+    {% if not course.published %}
+        <div role="alert" class="alert alert-warning mb-4">Cette formation est masquée : seuls les administrateurs la voient.</div>
+    {% endif %}
+
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+            <h1 class="font-display text-3xl md:text-4xl font-extrabold">{{ course.name }}</h1>
+            <div class="flex items-center gap-2 mt-2">
+                {{ include('partials/_stars.html.twig', {rating: avg, size: 'md'}) }}
+                <span class="font-semibold">{{ avg ?? '–' }}/5</span>
+                <span class="opacity-60 text-sm">({{ comments|length }} avis)</span>
+            </div>
+        </div>
+        <div class="text-3xl font-bold text-primary">{{ course.price|number_format(2, ',', ' ') }} €</div>
+    </div>
+
+    {# Navigation par onglets DaisyUI (inputs radio : aucun JavaScript nécessaire) #}
+    <div role="tablist" class="tabs tabs-lift">
+
+        {# --- ONGLET 1 : PROFILE --- #}
+        <input type="radio" name="course_tabs" role="tab" class="tab" aria-label="Profile" {{ not openComments ? 'checked' }}>
+        <div role="tabpanel" class="tab-content bg-base-100 border-base-300 p-6">
+            <div class="grid md:grid-cols-2 gap-8 items-start">
+                <div class="rounded-box overflow-hidden bg-base-200 shadow">
+                    {% if course.image %}
+                        <img src="{{ vich_uploader_asset(course, 'imageFile') }}" alt="{{ course.name }}" class="w-full object-cover">
+                    {% else %}
+                        <div class="p-16 text-center text-6xl">🍲</div>
+                    {% endif %}
+                </div>
+                <div class="space-y-4">
+                    <p class="text-lg opacity-80">{{ course.smallDescription }}</p>
+                    <ul class="divide-y divide-base-300 border-y border-base-300">
+                        <li class="flex justify-between py-3"><span class="opacity-70">Catégorie</span><span class="badge badge-primary badge-soft">{{ course.category.name }}</span></li>
+                        <li class="flex justify-between py-3">
+                            <span class="opacity-70">Niveau</span>
+                            {# Tooltip DaisyUI + attribut title : affiche le prérequis du niveau #}
+                            <span class="tooltip tooltip-left" data-tip="Prérequis : {{ course.level.prerequisite }}" title="Prérequis : {{ course.level.prerequisite }}">
+                                <span class="badge badge-outline cursor-help">{{ course.level.name }} ⓘ</span>
+                            </span>
+                        </li>
+                        <li class="flex justify-between py-3"><span class="opacity-70">Durée</span><span class="font-medium">⏱ {{ course.duration }}</span></li>
+                        <li class="flex justify-between py-3"><span class="opacity-70">Prix</span><span class="font-bold">{{ course.price|number_format(2, ',', ' ') }} €</span></li>
+                        <li class="flex justify-between py-3"><span class="opacity-70">En ligne depuis</span><span>{{ course.createdAt|date('d/m/Y') }}</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        {# --- ONGLET 2 : DÉTAIL --- #}
+        <input type="radio" name="course_tabs" role="tab" class="tab" aria-label="Détail">
+        <div role="tabpanel" class="tab-content bg-base-100 border-base-300 p-6 space-y-6">
+            <h2 class="font-display text-2xl font-bold">Description complète</h2>
+            <div class="leading-relaxed opacity-90 max-w-none">{{ course.fullDescription|nl2br }}</div>
+            {% if course.program %}
+                <div class="pt-4 border-t border-base-300">
+                    <a href="{{ vich_uploader_asset(course, 'programFile') }}" class="btn btn-primary" download>
+                        📄 Télécharger le programme (PDF)
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+        {# --- ONGLET 3 : COMMENTAIRES --- #}
+        <input type="radio" name="course_tabs" role="tab" class="tab" aria-label="Commentaires ({{ comments|length }})">
+        <div role="tabpanel" class="tab-content bg-base-100 border-base-300 p-6 space-y-6" id="comments">
+            <div class="flex flex-wrap items-center gap-6 p-5 rounded-box bg-base-200">
+                <div class="text-center">
+                    <p class="text-5xl font-display font-extrabold">{{ avg ?? '–' }}</p>
+                    <p class="text-sm opacity-60">sur 5</p>
+                </div>
+                <div>
+                    {{ include('partials/_stars.html.twig', {rating: avg, size: 'lg'}) }}
+                    <p class="text-sm opacity-70 mt-1">Note globale calculée sur {{ comments|length }} avis</p>
+                </div>
+            </div>
+
+            {% for comment in comments %}
+                <article class="flex gap-4 py-4 {{ not loop.last ? 'border-b border-base-300' }}">
+                    {{ include('partials/_avatar.html.twig', {user: comment.user, size: 'w-11'}) }}
+                    <div class="flex-1">
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <span class="font-semibold">{{ comment.user.fullName }}</span>
+                            {{ include('partials/_stars.html.twig', {rating: comment.rating, size: 'xs'}) }}
+                            <span class="text-xs opacity-60">{{ comment.createdAt|date('d/m/Y') }}</span>
+                        </div>
+                        <p class="mt-2 opacity-90">{{ comment.content|nl2br }}</p>
+                    </div>
+                </article>
+            {% else %}
+                <p class="opacity-70">Aucun commentaire pour cette formation pour le moment. Soyez le premier !</p>
+            {% endfor %}
+        </div>
+
+        {# --- ONGLET 4 : POSTEZ UN COMMENTAIRE --- #}
+        <input type="radio" name="course_tabs" role="tab" class="tab" aria-label="{{ myComment ? 'Mon commentaire' : 'Postez un commentaire' }}" {{ openComments ? 'checked' }}>
+        <div role="tabpanel" class="tab-content bg-base-100 border-base-300 p-6">
+            {% if commentForm %}
+                {% if myComment and not myComment.active %}
+                    <div role="alert" class="alert alert-warning mb-4">
+                        Votre commentaire a été désactivé par un administrateur. Merci de le reformuler ci-dessous.
+                    </div>
+                {% elseif myComment %}
+                    <div role="alert" class="alert alert-info mb-4">Vous avez déjà commenté cette formation : vous pouvez modifier votre avis.</div>
+                {% endif %}
+
+                <h2 class="font-display text-2xl font-bold mb-4">{{ myComment ? 'Modifier mon commentaire' : 'Votre avis nous intéresse' }}</h2>
+                {{ form_start(commentForm, {attr: {class: 'max-w-2xl space-y-2', novalidate: 'novalidate'}}) }}
+                    <fieldset class="fieldset">
+                        <legend class="fieldset-legend text-sm">Votre note</legend>
+                        <div class="rating rating-lg">
+                            {% for child in commentForm.rating %}
+                                <input type="radio" name="{{ child.vars.full_name }}" value="{{ child.vars.value }}"
+                                       class="mask mask-star-2 bg-accent" aria-label="{{ child.vars.label }}"
+                                       {{ child.vars.checked ? 'checked' }}>
+                            {% endfor %}
+                        </div>
+                        {{ form_errors(commentForm.rating) }}
+                    </fieldset>
+                    {% do commentForm.rating.setRendered %}
+                    {{ form_row(commentForm.content) }}
+                    {{ form_errors(commentForm) }}
+                    <button type="submit" class="btn btn-primary mt-2">{{ myComment ? 'Enregistrer les modifications' : 'Validez votre commentaire' }}</button>
+                {{ form_end(commentForm) }}
+            {% else %}
+                <div class="text-center py-10 bg-base-200 rounded-box">
+                    <p class="text-4xl mb-2">💬</p>
+                    <p class="mb-4">Connectez-vous pour donner votre avis sur cette formation.</p>
+                    <a href="{{ path('app_login') }}" class="btn btn-primary">Se connecter</a>
+                    <a href="{{ path('app_register') }}" class="btn btn-ghost">Créer un compte</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

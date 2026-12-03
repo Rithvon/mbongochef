@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Erreur {{ status_code }}{% endblock %}
+
+{% block body %}
+<div class="max-w-xl mx-auto px-4 py-24 text-center">
+    <p class="text-7xl mb-4">{{ status_code == 404 ? '🍽️' : (status_code == 403 ? '🔒' : '🔥') }}</p>
+    <h1 class="font-display text-5xl font-extrabold">{{ status_code }}</h1>
+    <p class="text-lg opacity-75 mt-4">
+        {% if status_code == 404 %}Oups, cette page n'existe pas (ou a été mangée).
+        {% elseif status_code == 403 %}Vous n'avez pas accès à cette page.
+        {% else %}Une erreur est survenue. Réessayez dans un instant.{% endif %}
+    </p>
+    <a href="{{ path('app_home') }}" class="btn btn-primary mt-8">Retour à l'accueil</a>
+</div>
+{% endblock %}

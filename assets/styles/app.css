@@ -1,3 +1,1 @@
-body {
-    background-color: skyblue;
-}
+/* Styles personnalisés du site (Tailwind + DaisyUI sont chargés via CDN dans partials/_head_assets.html.twig) */

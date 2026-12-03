@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+{% set route = app.request.attributes.get('_route') %}
+<div class="max-w-5xl mx-auto px-4 py-10 grid md:grid-cols-4 gap-8">
+    <aside class="md:col-span-1">
+        <div class="flex flex-col items-center text-center gap-2 mb-6">
+            {{ include('partials/_avatar.html.twig', {user: app.user, size: 'w-24'}) }}
+            <p class="font-semibold">{{ app.user.fullName }}</p>
+            <p class="text-sm opacity-60">{{ app.user.email }}</p>
+        </div>
+        <ul class="menu bg-base-200 rounded-box w-full">
+            <li><a href="{{ path('app_profile') }}" class="{{ route == 'app_profile' ? 'menu-active' }}">👤 Mon profil</a></li>
+            <li><a href="{{ path('app_profile_edit') }}" class="{{ route == 'app_profile_edit' ? 'menu-active' }}">✏️ Modifier mon compte</a></li>
+            <li><a href="{{ path('app_profile_password') }}" class="{{ route == 'app_profile_password' ? 'menu-active' }}">🔑 Mot de passe</a></li>
+        </ul>
+    </aside>
+    <section class="md:col-span-3">
+        {% block profile_content %}{% endblock %}
+    </section>
+</div>
+{% endblock %}

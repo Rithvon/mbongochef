@@ -1,0 +1,63 @@
+{% set route = app.request.attributes.get('_route') %}
+{% set links = [
+    {route: 'app_home', label: 'Home', active: route == 'app_home'},
+    {route: 'app_course', label: 'Courses', active: route starts with 'app_course'},
+    {route: 'app_news', label: 'News', active: route == 'app_news'},
+    {route: 'app_contact', label: 'Contact', active: route == 'app_contact'},
+] %}
+<header class="sticky top-0 z-40 bg-base-100/90 backdrop-blur border-b border-base-300">
+    <div class="navbar max-w-7xl mx-auto px-4">
+        <div class="navbar-start">
+            {# Menu burger (mobile) #}
+            <div class="dropdown">
+                <div tabindex="0" role="button" class="btn btn-ghost lg:hidden" aria-label="Menu">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </div>
+                <ul tabindex="0" class="menu menu-sm dropdown-content bg-base-100 rounded-box z-50 mt-3 w-52 p-2 shadow">
+                    {% for link in links %}
+                        <li><a href="{{ path(link.route) }}" class="{{ link.active ? 'menu-active' }}">{{ link.label }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <a href="{{ path('app_home') }}" class="flex items-center gap-2 text-xl font-display font-extrabold">
+                <span class="text-2xl">🍲</span>
+                <span>Mbongo<span class="text-primary">Chef</span></span>
+            </a>
+        </div>
+
+        <div class="navbar-center hidden lg:flex">
+            <ul class="menu menu-horizontal gap-1 px-1 font-medium">
+                {% for link in links %}
+                    <li><a href="{{ path(link.route) }}" class="{{ link.active ? 'menu-active' }}">{{ link.label }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="navbar-end gap-2">
+            {% if app.user %}
+                {# Menu déroulant de gestion du compte #}
+                <div class="dropdown dropdown-end">
+                    <div tabindex="0" role="button" class="btn btn-ghost gap-2 px-2">
+                        {{ include('partials/_avatar.html.twig', {user: app.user, size: 'w-9'}) }}
+                        <span class="hidden sm:inline">{{ app.user.firstName }}</span>
+                        <svg class="w-4 h-4 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </div>
+                    <ul tabindex="0" class="menu dropdown-content bg-base-100 rounded-box z-50 mt-3 w-60 p-2 shadow-lg border border-base-300">
+                        <li class="menu-title">{{ app.user.fullName }}</li>
+                        <li><a href="{{ path('app_profile') }}">👤 Mon profil</a></li>
+                        <li><a href="{{ path('app_profile_edit') }}">✏️ Modifier mon compte</a></li>
+                        <li><a href="{{ path('app_profile_password') }}">🔑 Changer mon mot de passe</a></li>
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <li><a href="{{ path('admin_dashboard') }}" class="text-primary font-semibold">⚙️ Administration</a></li>
+                        {% endif %}
+                        <div class="divider my-1"></div>
+                        <li><a href="{{ path('app_logout') }}" class="text-error">🚪 Déconnexion</a></li>
+                    </ul>
+                </div>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="btn btn-ghost btn-sm">Connexion</a>
+                <a href="{{ path('app_register') }}" class="btn btn-primary btn-sm">Inscription</a>
+            {% endif %}
+        </div>
+    </div>
+</header>

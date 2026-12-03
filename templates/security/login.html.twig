@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block body %}
+<div class="max-w-md mx-auto px-4 py-16">
+    <div class="card bg-base-100 border border-base-300 shadow-lg">
+        <div class="card-body">
+            <h1 class="font-display text-3xl font-extrabold text-center">Connexion</h1>
+            <p class="text-center opacity-70 mb-4">Heureux de vous revoir 👋</p>
+
+            {% if error %}
+                <div role="alert" class="alert alert-error mb-2">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+            {% endif %}
+
+            <form method="post" action="{{ path('app_login') }}">
+                <fieldset class="fieldset">
+                    <label class="fieldset-legend text-sm" for="username">Email</label>
+                    <input type="email" value="{{ last_username }}" name="_username" id="username" class="input w-full" autocomplete="email" required autofocus>
+                </fieldset>
+                <fieldset class="fieldset">
+                    <label class="fieldset-legend text-sm" for="password">Mot de passe</label>
+                    <input type="password" name="_password" id="password" class="input w-full" autocomplete="current-password" required>
+                </fieldset>
+                <label class="label cursor-pointer gap-2 mt-2">
+                    <input type="checkbox" name="_remember_me" class="checkbox checkbox-primary checkbox-sm">
+                    <span>Se souvenir de moi</span>
+                </label>
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                <button class="btn btn-primary w-full mt-6" type="submit">Se connecter</button>
+            </form>
+
+            <p class="text-center text-sm mt-4">Pas encore de compte ? <a href="{{ path('app_register') }}" class="link link-primary">Inscrivez-vous</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -26,20 +26,29 @@ class UserFixtures extends Fixture
         $admin->setLastName('Mbongo');
         $admin->setRoles(['ROLE_ADMIN']);
         $admin->setPassword($this->hasher->hashPassword($admin, 'password'));
-        $admin->setImage('010m.jpg');
+        $admin->setImage(null);
         $admin->setCreatedAt(new \DateTimeImmutable());
         $admin->setIsDisabled(false);
 
         $manager->persist($admin);
+
+        // 1 bis. Un second administrateur (pour la liste déroulante du formulaire de contact)
+        $admin2 = new User();
+        $admin2->setEmail('formation@mbongochef.cm');
+        $admin2->setFirstName('Grâce');
+        $admin2->setLastName('Ekambi');
+        $admin2->setRoles(['ROLE_ADMIN']);
+        $admin2->setPassword($this->hasher->hashPassword($admin2, 'password'));
+        $admin2->setIsDisabled(false);
+        $manager->persist($admin2);
 
         // 2. Un compte MEMBRE de test facile à retenir
         $member = new User();
         $member->setEmail('membre@mbongochef.cm');
         $member->setFirstName('Amina');
         $member->setLastName('Ngo');
-        $member->setRoles(['ROLE_USER']);
-        $member->setPassword($this->hasher->hashPassword($member, 'password'));
-        $member->setImage('011f.jpg');
+                $member->setPassword($this->hasher->hashPassword($member, 'password'));
+        $member->setImage(null);
         $member->setCreatedAt(new \DateTimeImmutable());
         $member->setIsDisabled(false);
 
@@ -54,12 +63,7 @@ class UserFixtures extends Fixture
             $user->setEmail($faker->unique()->safeEmail());
             $user->setFirstName($faker->firstName($gender));
             $user->setLastName($faker->lastName());
-            $user->setRoles(['ROLE_USER']);
-            $user->setPassword($this->hasher->hashPassword($user, 'password'));
-            
-            // Génère un nom de fichier avatar du type "012m.jpg" ou "013f.jpg"
-            $num = str_pad((string) ($i + 11), 3, '0', STR_PAD_LEFT);
-            $user->setImage($num . ($gender === 'male' ? 'm' : 'f') . '.jpg');
+                        $user->setPassword($this->hasher->hashPassword($user, 'password'));
 
             $user->setCreatedAt(\DateTimeImmutable::createFromMutable($faker->dateTimeBetween('-6 months', 'now')));
             $user->setIsDisabled(false);

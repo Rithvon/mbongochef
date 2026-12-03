@@ -1,0 +1,9 @@
+<div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto;">
+    <h2 style="color:#b3261e;">Votre commentaire doit être reformulé</h2>
+    <p>Bonjour {{ comment.user.firstName }},</p>
+    <p>Votre commentaire sur la formation <strong>« {{ comment.course.name }} »</strong> a été désactivé par un administrateur.</p>
+    <p><strong>Raison :</strong> {{ reason|nl2br }}</p>
+    <blockquote style="border-left:4px solid #ead9bf; padding-left:12px; color:#555;">{{ comment.content|nl2br }}</blockquote>
+    <p>Vous pouvez le modifier depuis la page de la formation (onglet « Mon commentaire »). Il sera de nouveau visible après validation.</p>
+    <p>L'équipe Mbongo Chef</p>
+</div>

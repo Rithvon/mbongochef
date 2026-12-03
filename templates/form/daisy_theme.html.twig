@@ -1,0 +1,92 @@
+{# Thème de formulaire basé sur les classes DaisyUI, appliqué à tout le site (config/packages/twig.yaml) #}
+{% use 'form_div_layout.html.twig' %}
+
+{%- block form_row -%}
+    {%- set widget_attr = {} -%}
+    {%- if help is not empty -%}
+        {%- set widget_attr = {attr: {'aria-describedby': id ~ '_help'}} -%}
+    {%- endif -%}
+    <fieldset class="fieldset py-1">
+        {{- form_label(form) -}}
+        {{- form_widget(form, widget_attr) -}}
+        {{- form_help(form) -}}
+        {{- form_errors(form) -}}
+    </fieldset>
+{%- endblock form_row -%}
+
+{%- block form_label -%}
+    {% if label is not same as(false) -%}
+        {%- set label_attr = label_attr|merge({class: (label_attr.class|default('') ~ ' fieldset-legend text-sm pb-1')|trim}) -%}
+        {{- parent() -}}
+    {%- endif -%}
+{%- endblock form_label -%}
+
+{%- block form_widget_simple -%}
+    {%- if type is defined and type == 'file' -%}
+        {%- set attr = attr|merge({class: (attr.class|default('') ~ ' file-input w-full' ~ (errors|length ? ' file-input-error'))|trim}) -%}
+    {%- elseif type is not defined or type not in ['checkbox', 'radio', 'hidden'] -%}
+        {%- set attr = attr|merge({class: (attr.class|default('') ~ ' input w-full' ~ (errors|length ? ' input-error'))|trim}) -%}
+    {%- endif -%}
+    {{- parent() -}}
+{%- endblock form_widget_simple -%}
+
+{%- block textarea_widget -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' textarea w-full' ~ (errors|length ? ' textarea-error'))|trim}) -%}
+    {{- parent() -}}
+{%- endblock textarea_widget -%}
+
+{%- block choice_widget_collapsed -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' select w-full' ~ (errors|length ? ' select-error'))|trim}) -%}
+    {{- parent() -}}
+{%- endblock choice_widget_collapsed -%}
+
+{%- block choice_widget_expanded -%}
+    <div {{ block('widget_container_attributes') }} class="flex flex-wrap gap-4">
+        {%- for child in form %}
+            <label class="label cursor-pointer gap-2">
+                {{- form_widget(child) -}}
+                <span>{{ child.vars.label|trans({}, child.vars.translation_domain) }}</span>
+            </label>
+        {% endfor -%}
+    </div>
+{%- endblock choice_widget_expanded -%}
+
+{%- block checkbox_widget -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' checkbox checkbox-primary')|trim}) -%}
+    {{- parent() -}}
+{%- endblock checkbox_widget -%}
+
+{%- block radio_widget -%}
+    {%- set attr = attr|merge({class: (attr.class|default('') ~ ' radio radio-primary')|trim}) -%}
+    {{- parent() -}}
+{%- endblock radio_widget -%}
+
+{%- block checkbox_row -%}
+    <fieldset class="fieldset py-2">
+        <label class="label cursor-pointer gap-3 text-base-content">
+            {{- form_widget(form) -}}
+            <span>{{ label is not same as(false) ? (label is empty ? name|humanize : label|trans({}, translation_domain)) }}</span>
+        </label>
+        {{- form_errors(form) -}}
+    </fieldset>
+{%- endblock checkbox_row -%}
+
+{%- block repeated_row -%}
+    {{- block('form_rows') -}}
+{%- endblock repeated_row -%}
+
+{%- block form_errors -%}
+    {%- if errors|length > 0 -%}
+        <ul class="text-error text-sm mt-1">
+            {%- for error in errors -%}
+                <li>⚠ {{ error.message }}</li>
+            {%- endfor -%}
+        </ul>
+    {%- endif -%}
+{%- endblock form_errors -%}
+
+{%- block form_help -%}
+    {%- if help is not empty -%}
+        <p id="{{ id }}_help" class="label text-xs">{{ help|trans(help_translation_parameters, translation_domain) }}</p>
+    {%- endif -%}
+{%- endblock form_help -%}

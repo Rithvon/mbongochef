@@ -1,0 +1,40 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Actualités{% endblock %}
+
+{% block body %}
+{{ include('admin/_page_header.html.twig', {title: 'Gestion des actualités', subtitle: page.total ~ ' actualité(s)', action: {route: 'admin_news_new', label: 'Poster une actualité'}}) }}
+
+<div class="card bg-base-100 shadow">
+    <div class="overflow-x-auto">
+        <table class="table">
+            <thead><tr><th>Actualité</th><th>Extrait</th><th>Date</th><th class="text-right">Actions</th></tr></thead>
+            <tbody>
+            {% for item in page.items %}
+                <tr>
+                    <td>
+                        <div class="flex items-center gap-3">
+                            <div class="avatar"><div class="mask mask-squircle w-12 h-12 bg-base-200">
+                                {% if item.image %}<img src="{{ vich_uploader_asset(item, 'imageFile') }}" alt="">{% endif %}
+                            </div></div>
+                            <span class="font-semibold">{{ item.name }}</span>
+                        </div>
+                    </td>
+                    <td class="text-sm opacity-75 max-w-md">{{ item.content|length > 90 ? item.content|slice(0, 90) ~ '…' : item.content }}</td>
+                    <td class="whitespace-nowrap">{{ item.createdAt|date('d/m/Y') }}</td>
+                    <td>
+                        <div class="flex justify-end gap-1">
+                            <a href="{{ path('admin_news_edit', {id: item.id}) }}" class="btn btn-xs btn-primary btn-outline">Éditer</a>
+                            {{ include('admin/_delete_button.html.twig', {id: item.id, route: 'admin_news_delete', label: item.name}) }}
+                        </div>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="text-center opacity-60 py-8">Aucune actualité.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{{ include('partials/_pagination.html.twig', {page: page, route: 'admin_news_index'}) }}
+{% endblock %}

@@ -1,0 +1,27 @@
+<footer class="bg-neutral text-neutral-content mt-16">
+    <div class="h-1.5 flex"><div class="flex-1 bg-primary"></div><div class="flex-1 bg-secondary"></div><div class="flex-1 bg-accent"></div></div>
+    <div class="footer sm:footer-horizontal max-w-7xl mx-auto px-4 py-10">
+        <aside>
+            <p class="font-display text-2xl font-extrabold">🍲 Mbongo<span class="text-accent">Chef</span></p>
+            <p class="opacity-80 max-w-xs">Le centre de formation en ligne de la cuisine camerounaise, du ndolé au koki.</p>
+        </aside>
+        <nav>
+            <h6 class="footer-title">Navigation</h6>
+            <a class="link link-hover" href="{{ path('app_home') }}">Home</a>
+            <a class="link link-hover" href="{{ path('app_course') }}">Courses</a>
+            <a class="link link-hover" href="{{ path('app_news') }}">News</a>
+            <a class="link link-hover" href="{{ path('app_contact') }}">Contact</a>
+        </nav>
+        <nav>
+            <h6 class="footer-title">Mon compte</h6>
+            {% if app.user %}
+                <a class="link link-hover" href="{{ path('app_profile') }}">Mon profil</a>
+                <a class="link link-hover" href="{{ path('app_logout') }}">Déconnexion</a>
+            {% else %}
+                <a class="link link-hover" href="{{ path('app_login') }}">Connexion</a>
+                <a class="link link-hover" href="{{ path('app_register') }}">Inscription</a>
+            {% endif %}
+        </nav>
+    </div>
+    <div class="text-center text-sm opacity-60 pb-6">© {{ 'now'|date('Y') }} Mbongo Chef — Projet Framework Symfony</div>
+</footer>

@@ -1,0 +1,15 @@
+{# Avatar d'un utilisateur : sa photo si elle existe, sinon ses initiales #}
+{% set size = size|default('w-10') %}
+{% if user.image %}
+    <div class="avatar">
+        <div class="{{ size }} rounded-full ring-2 ring-base-300">
+            <img src="{{ vich_uploader_asset(user, 'imageFile') }}" alt="{{ user.fullName }}">
+        </div>
+    </div>
+{% else %}
+    <div class="avatar avatar-placeholder">
+        <div class="{{ size }} rounded-full bg-primary text-primary-content">
+            <span class="text-sm font-semibold">{{ user.initials }}</span>
+        </div>
+    </div>
+{% endif %}
